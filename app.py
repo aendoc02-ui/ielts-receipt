@@ -96,7 +96,7 @@ def index():
     active = conn.execute("SELECT * FROM receipts WHERE id=?", (view_id,)).fetchone() if view_id else (receipts[0] if receipts else None)
     qr_student = None
     if active:
-        student_url = f"http://{LOCAL_IP}:5000/payment/{active['id']}"
+        student_url = f"https://ielts-receipt.onrender.com/payment/{active['id']}"
         qr_student = make_qr(student_url)
     conn.close()
     return render_template("dashboard.html", receipts=receipts, active=active, qr_student=qr_student,
