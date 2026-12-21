@@ -220,7 +220,7 @@
           <div class="overlay ov-name">{{ active.student_name }}</div>
           <div class="overlay ov-phone">{{ active.phone }}</div>
           <div class="overlay ov-email">{{ active.email }}</div>
-          <div class="overlay ov-amount">Rs. {{ active.total_amount }}</div>
+          <div class="overlay ov-amount">Rs. {{ "%.2f"|format(active.total_amount) }}</div>
           <div class="overlay ov-paidby">{{ active.paid_by }}</div>
           <div class="overlay ov-receivedby">{{ active.received_by }}</div>
 
