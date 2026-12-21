@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Access Education Network, Maharajgunj, IELTS Payment</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #eef2f7; }
+    .navbar { background: #1e293b; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .navbar .brand { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 18px; }
+    .navbar .brand img { height: 42px; padding: 4px; border-radius: 6px; }
+    .navbar a { color: #cbd5e1; text-decoration: none; font-weight: bold; margin-left: 16px; }
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .stat .label { font-size: 13px; color: #64748b; }
+    .stat .value { font-size: 22px; font-weight: bold; color: #1e293b; margin-top: 6px; }
+    .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 24px; }
+    label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .btn-primary { margin-top: 16px; padding: 12px 20px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-secondary { display: inline-block; margin-top: 16px; margin-left: 8px; padding: 12px 20px; background: #64748b; color: #fff; text-decoration: none; border-radius: 6px; }
+    .btn-sm { padding: 5px 10px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 4px; font-size: 12px; margin-right: 4px; display: inline-block; margin-top: 8px; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 14px; }
+    .search-bar input { flex: 1; margin-top: 0; }
+    .search-bar button { padding: 8px 16px; background: #1e293b; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+
+    .print-area { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .copy-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+
+    /* ===== JPG RECEIPT ===== */
+    .receipt-jpg-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      overflow: hidden;
+    }
+    .receipt-jpg-wrap img.bg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ===== SCREEN (DASHBOARD) POSITION ===== */
+    .ov-date, .ov-name, .ov-phone, .ov-email,
+    .ov-amount, .ov-paidby, .ov-receivedby {
+      position: absolute !important;
+      font-family: 'Times New Roman', Times, serif !important;
+      font-size: 18px !important;
+      font-weight: normal !important;
+      color: #000000 !important;
+      line-height: 1.2 !important;
+      z-index: 5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ov-date       { top: 16.5% !important; left: 76.8% !important; width: 20%; }
+    .ov-name       { top: 34.0% !important; left: 28.5% !important; width: 65%; }
+    .ov-phone      { top: 39.8% !important; left: 28.5% !important; width: 65%; }
+    .ov-email      { top: 45.4% !important; left: 28.5% !important; width: 65%; }
+    .ov-amount     { top: 59.5% !important; left: 34.0% !important; width: 52%; }
+    .ov-paidby     { top: 74.9% !important; left: 23.5% !important; width: 25%; }
+    .ov-receivedby { top: 74.9% !important; left: 74.5% !important; width: 25%; }
+
+    .ov-tick-cash {
+      position: absolute !important;
+      top: 64.9% !important;
+      left: 32.1% !important;
+      font-family: Arial, sans-serif !important;
+      font-size: 17.5px !important;
+      font-weight: normal !important;
+      color: #000000 !important;
+      z-index: 5;
+    }
+
+    .ov-tick-online {
+      position: absolute !important;
+      top: 64.9% !important;
+      left: 47.4% !important;
+      font-family: Arial, sans-serif !important;
+      font-size: 17.5px !important;
+      font-weight: normal !important;
+      color: #000000 !important;
+      z-index: 5;
+    }
+
+    /* BICHMA DECORATIVE LINE */
+    .middle-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto;
+      max-width: 820px;
+      gap: 10px;
+    }
+    .middle-divider .line { flex: 1; height: 2px; background: #334155; }
+    .middle-divider .ornament { font-size: 16px; color: #334155; font-weight: bold; }
+
+    .qr-bottom { display: flex; justify-content: flex-start; align-items: center; padding: 6px; background: #fff; border: 2px dashed #64748b; border-radius: 6px; }
+    .qr-img { width: 100px; height: 100px; border: 2px solid #000; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #1e293b; color: #fff; }
+
+    /* ===== PRINT ===== */
+    @media print {
+      @page { size: A4 portrait; margin: 5mm; }
+      .no-print, .navbar, .form-card, .recent-card, .stats, .middle-divider { display: none !important; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .print-area { display: block; }
+      .copy-card { page-break-inside: avoid; border: 0; padding: 0; margin-bottom: 35px !important; }
+      .receipt-jpg-wrap { max-width: 100%; }
+      .receipt-jpg-wrap img.bg { max-height: 120mm; width: auto; }
+
+      body {
+        margin: 0 !important;
+        padding: 10px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .receipt-container, .receipt-box {
+        margin-bottom: 35px !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* Print ma 15.5px font */
+      .ov-date, .ov-name, .ov-phone, .ov-email,
+      .ov-amount, .ov-paidby, .ov-receivedby {
+        font-family: 'Times New Roman', Times, serif !important;
+        font-size: 15.5px !important;
+        font-weight: normal !important;
+        color: #000000 !important;
+      }
+
+      /* Print ma position */
+      .ov-date       { top: 16.0% !important; left: 69.5% !important; }
+      .ov-name       { top: 33.6% !important; left: 28.5% !important; }
+      .ov-phone      { top: 39.4% !important; left: 28.5% !important; }
+      .ov-email      { top: 45.0% !important; left: 28.5% !important; }
+      .ov-amount     { top: 59.0% !important; left: 34.0% !important; }
+      .ov-paidby     { top: 74.5% !important; left: 23.5% !important; }
+      .ov-receivedby { top: 74.5% !important; left: 67.5% !important; }
+
+      /* Print ma tick mark */
+      .ov-tick-cash, .ov-method {
+        top: 64.5% !important;
+        left: 29.3% !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 15.5px !important;
+      }
+
+      .ov-tick-online {
+        top: 64.5% !important;
+        left: 42.8% !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 15.5px !important;
+      }
+
+      .qr-bottom { display: flex; justify-content: flex-start; margin-top: 2px; padding: 0; border: 0; page-break-inside: avoid; }
+      .qr-img { width: 70px; height: 70px; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar no-print">
+    <div class="brand">
+      <img src="/static/logo.png" alt="Logo">
+      <span>Access Education Network, Maharajgunj, IELTS Payment</span>
+    </div>
+    <div>
+      <a href="/">Dashboard</a>
+      <a href="/export">Export CSV</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats no-print">
+      <div class="stat"><div class="label">Total Receipts</div><div class="value">{{ count_all }}</div></div>
+      <div class="stat"><div class="label">Total Collection (All)</div><div class="value">Rs. {{ total_all }}</div></div>
+      <div class="stat"><div class="label">Today's Collection</div><div class="value">Rs. {{ total_today }}</div></div>
+    </div>
+
+    <div class="card form-card no-print">
+      <h2>New Receipt</h2>
+      <form method="POST" action="/save">
+        <label>Date</label><input type="date" name="date" value="{{ today }}" required>
+        <label>Student Name</label><input type="text" name="student_name" required>
+        <label>Phone Number</label><input type="text" name="phone" required>
+        <label>Email Address (Gmail)</label><input type="email" name="email" required>
+        <label>Total Amount Paid</label><input type="number" step="0.01" name="total_amount" required>
+        <label>Payment Method</label>
+        <div>
+          <label><input type="radio" name="payment_method" value="Cash" style="width:auto" required> Cash</label>
+          <label><input type="radio" name="payment_method" value="Online Transfer" style="width:auto"> Online Transfer</label>
+        </div>
+        <label>Paid By</label><input type="text" name="paid_by" required>
+        <label>Received By</label><input type="text" name="received_by" required>
+        <button type="submit" class="btn-primary">Generate Receipt (2 Copy + QR)</button>
+      </form>
+    </div>
+
+    {% if active %}
+    {% set is_cash = active.payment_method == "Cash" %}
+    {% set is_online = active.payment_method == "Online Transfer" %}
+
+    <div class="print-area" id="print-area">
+      {% for copy in [1, 2] %}
+      <div class="copy-card">
+        <div class="receipt-jpg-wrap">
+          <img class="bg" src="/static/receipt_bg.jpg" alt="Receipt Background">
+          <div class="overlay ov-date">{{ active.date }}</div>
+          <div class="overlay ov-name">{{ active.student_name }}</div>
+          <div class="overlay ov-phone">{{ active.phone }}</div>
+          <div class="overlay ov-email">{{ active.email }}</div>
+          <div class="overlay ov-amount">Rs. {{ active.total_amount }}</div>
+          <div class="overlay ov-paidby">{{ active.paid_by }}</div>
+          <div class="overlay ov-receivedby">{{ active.received_by }}</div>
+
+          {% if is_cash %}
+          <div class="ov-tick-cash">✔</div>
+          {% endif %}
+          {% if is_online %}
+          <div class="ov-tick-online">✔</div>
+          {% endif %}
+        </div>
+      </div>
+      {% if loop.first %}
+      <div class="middle-divider">
+        <div class="line"></div>
+        <div class="ornament">❖</div>
+        <div class="line"></div>
+      </div>
+      {% endif %}
+      {% endfor %}
+
+      <div class="qr-bottom">
+        <img class="qr-img" src="data:image/png;base64,{{ qr_student }}">
+      </div>
+    </div>
+
+    <div class="print-actions no-print">
+      <button onclick="window.print()" class="btn-primary">🖨️ Print / Save PDF</button>
+      <a href="/" class="btn-secondary">+ Naya Receipt</a>
+      <a href="/edit/{{ active.id }}" class="btn-sm">✏️ Edit</a>
+      <a href="/delete/{{ active.id }}" class="btn-sm" onclick="return confirm('Pakkai delete garna chahanchau?')">🗑️ Delete</a>
+    </div>
+    {% else %}
+    <div class="card no-print">Form fill garera Generate Receipt thicha.</div>
+    {% endif %}
+
+    <div class="card recent-card no-print">
+      <h2>Recent Receipts</h2>
+      <form method="GET" class="search-bar">
+        <input type="text" name="q" value="{{ q }}" placeholder="Naam, phone, receipt no bata khoja...">
+        <button type="submit">Search</button>
+      </form>
+      <table>
+        <tr>
+          <th>Receipt No</th>
+          <th>Student Name</th>
+          <th>Date</th>
+          <th>Amount</th>
+          <th>Action</th>
+        </tr>
+        {% for r in receipts %}
+        <tr>
+          <td>{{ r.receipt_no }}</td>
+          <td>{{ r.student_name }}</td>
+          <td>{{ r.date }}</td>
+          <td>Rs. {{ r.total_amount }}</td>
+          <td>
+            <a href='/?view={{ r.id }}' class='btn-sm'>View</a>
+            <a href='/edit/{{ r.id }}' class='btn-sm'>Edit</a>
+            <a href='/delete/{{ r.id }}' class='btn-sm' onclick="return confirm('Delete?')">Delete</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No receipts found.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SYNC PRINT LAYOUT ===== -->
+  <script>
+    function syncPrintLayout() {
+      document.querySelectorAll('.ov-method, .ov-tick-cash, .ov-tick-online').forEach(function(el) {
+        const text = el.innerText.toLowerCase();
+        el.innerText = '✓';
+
+        if (text.includes('online')) {
+          el.className = 'ov-tick-online';
+        } else {
+          el.className = 'ov-tick-cash';
+        }
+      });
+
+      document.querySelectorAll('.ov-amount').forEach(function(el) {
+        const currentText = el.innerText.trim();
+        if (currentText && !currentText.endsWith('.00')) {
+          const numMatch = currentText.match(/[\d,.]+/);
+          if (numMatch) {
+            const num = parseFloat(numMatch[0].replace(/,/g, ''));
+            if (!isNaN(num)) {
+              el.innerText = 'Rs. ' + num.toFixed(2);
+            }
+          }
+        }
+      });
+    }
+
+    syncPrintLayout();
+    setInterval(syncPrintLayout, 200);
+    window.onbeforeprint = syncPrintLayout;
+  </script>
+
+</body>
+</html>

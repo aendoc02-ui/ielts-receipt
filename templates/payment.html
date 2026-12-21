@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment Details</title>
+  <style>
+    body{font-family:Arial;margin:0;background:#eef2f7}
+    .top{background:#1e293b;color:#fff;padding:16px;text-align:center;font-weight:bold;font-size:15px}
+    .container{max-width:600px;margin:20px auto;padding:0 14px}
+    .card{background:#fff;padding:24px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e2e8f0;font-size:14px}
+    .row span:first-child{font-weight:bold;color:#475569}
+    .row span:last-child{color:#0f172a;text-align:right}
+    .thank{margin-top:20px;text-align:center;color:#2563eb;font-weight:bold;line-height:1.7}
+  </style>
+</head>
+<body>
+<div class="top">Access Education Network, Maharajgunj, IELTS Payment</div>
+<div class="container"><div class="card">
+  <h2>Student Payment Receipt Details</h2>
+  <div class="row"><span>Receipt No</span><span>{{ r.receipt_no }}</span></div>
+  <div class="row"><span>Date</span><span>{{ r.date }}</span></div>
+  <div class="row"><span>Student Name</span><span>{{ r.student_name }}</span></div>
+  <div class="row"><span>Phone Number</span><span>{{ r.phone }}</span></div>
+  <div class="row"><span>Email Address</span><span>{{ r.email }}</span></div>
+  <div class="row"><span>Total Amount Paid</span><span>Rs. {{ r.total_amount }}</span></div>
+  <div class="row"><span>Payment Method</span><span>{{ r.payment_method }}</span></div>
+  <div class="row"><span>Paid By</span><span>{{ r.paid_by }}</span></div>
+  <div class="row"><span>Received By</span><span>{{ r.received_by }}</span></div>
+  <div class="thank">Thank you for choosing Access Education Network, Maharajgunj!<br>We wish you success in your IELTS journey 🎓</div>
+</div></div>
+</body>
+</html>
