@@ -3,7 +3,7 @@ from qrcode.constants import ERROR_CORRECT_M
 from datetime import datetime
 from flask import Flask, request, redirect, url_for, abort, render_template, Response, session
 
-app = Flask(__name__, static_folder=r"C:\Users\DELL\static", static_url_path="/static")
+app = Flask(__name__)
 app.secret_key = "access_education_secret_key_2026"
 DB = "receipts.db"
 ADMIN_PASS = "admin123"
@@ -28,6 +28,8 @@ def init_db():
         total_amount REAL, payment_method TEXT, paid_by TEXT,
         received_by TEXT, receipt_no TEXT UNIQUE, created_at TEXT)""")
     conn.commit(); conn.close()
+
+init_db()  # <-- Render ma table banauna yo line zaroori
 
 def get_db():
     conn = sqlite3.connect(DB); conn.row_factory = sqlite3.Row; return conn
@@ -155,7 +157,6 @@ def payment_view(sid):
     return render_template("payment.html", r=r)
 
 if __name__ == "__main__":
-    init_db()
     import os
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
