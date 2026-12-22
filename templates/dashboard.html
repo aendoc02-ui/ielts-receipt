@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <title>Access Education Network, Maharajgunj, IELTS Payment</title>
   <link rel="icon" type="image/png" href="/static/logo.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nepali-date-picker@2.0.1/dist/nepali-date-picker.min.css">
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #eef2f7; animation: fadeInUp 0.6s ease; }
@@ -70,9 +69,55 @@
     tbody tr { transition: background 0.2s; }
     tbody tr:hover { background: #f1f5f9; }
 
+    /* ===== CUSTOM NEPALI CALENDAR ===== */
+    .nepali-cal-input { cursor: pointer; background: #fff; }
+    .nepali-cal-popup {
+      display: none;
+      position: absolute;
+      z-index: 999;
+      background: #fff;
+      border: 2px solid #1e88e5;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      width: 360px;
+      padding: 12px;
+      margin-top: 4px;
+    }
+    .nepali-cal-popup.show { display: block; animation: popIn 0.2s ease; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .nc-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, #1e88e5, #1565c0);
+      color: #fff; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px;
+      font-weight: bold; font-size: 14px;
+    }
+    .nc-header button {
+      background: rgba(255,255,255,0.2); color: #fff; border: 0;
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      font-size: 16px; font-weight: bold;
+    }
+    .nc-header button:hover { background: rgba(255,255,255,0.4); }
+    .nc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .nc-day-name {
+      text-align: center; font-size: 11px; font-weight: bold; color: #1e88e5;
+      padding: 4px 0; background: #e3f2fd; border-radius: 4px;
+    }
+    .nc-cell {
+      text-align: center; padding: 6px 2px; border-radius: 4px;
+      cursor: pointer; font-size: 13px; font-weight: bold;
+      transition: all 0.2s; min-height: 44px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .nc-cell:hover { background: #bbdefb; transform: scale(1.05); }
+    .nc-cell.today { background: #1e88e5; color: #fff; }
+    .nc-cell.selected { background: #ff9800; color: #fff; }
+    .nc-cell.other-month { color: #cbd5e1; }
+    .nc-cell .tithi { font-size: 9px; font-weight: normal; color: #dc2626; margin-top: 1px; }
+    .nc-cell.today .tithi, .nc-cell.selected .tithi { color: #fff; }
+
     @media print {
       @page { size: A4 portrait; margin: 5mm; }
-      .no-print, .navbar, .form-card, .recent-card, .stats, .middle-divider { display: none !important; }
+      .no-print, .navbar, .form-card, .recent-card, .stats, .middle-divider, .nepali-cal-popup { display: none !important; }
       .container { margin: 0; max-width: 100%; padding: 0; }
       .print-area { display: block; }
       .copy-card { page-break-inside: avoid; border: 0; padding: 0; margin-bottom: 35px !important; }
@@ -113,14 +158,15 @@
     <div class="stats no-print">
       <div class="stat"><div class="label">Total Receipts</div><div class="value">{{ count_all }}</div></div>
       <div class="stat"><div class="label">Total Collection (All)</div><div class="value">Rs. {{ total_all }}</div></div>
-      <div class="stat"><div class="label">Today's Collection</div><div class="value">Rs. {{ total_today }}</div></div>
+      <div class="stat"><div class="label">Today's Collection</div><div class="value">{{ total_today }}</div></div>
     </div>
 
     <div class="card form-card no-print">
       <h2>New Receipt</h2>
       <form method="POST" action="/save">
         <label>Date (Nepali Calendar — BS)</label>
-        <input type="text" name="date" id="nepaliDate" class="nepali-date-picker" placeholder="YYYY-MM-DD" required>
+        <input type="text" name="date" id="nepaliDateInput" class="nepali-cal-input" placeholder="YYYY-MM-DD" readonly required>
+        <div id="nepaliCalPopup" class="nepali-cal-popup"></div>
 
         <label>Student Name</label><input type="text" name="student_name" required>
         <label>Phone Number</label><input type="text" name="phone" required>
@@ -219,15 +265,83 @@
     </div>
   </div>
 
-  <!-- Nepali Date Picker JS -->
-  <script src="https://cdn.jsdelivr.net/npm/nepali-date-picker@2.0.1/dist/nepali-date-picker.min.js"></script>
+  <!-- ===== CUSTOM NEPALI CALENDAR (offline) ===== -->
   <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      new NepaliDatePicker('.nepali-date-picker', {
-        dateFormat: 'YYYY-MM-DD',
-        closeOnDateSelect: true
-      });
+    // Bikram Sambat month days data (2080-2085)
+    const bsDays = {
+      2080: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2081: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2082: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2083: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2084: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2085: [31,32,31,32,31,30,30,30,29,30,29,31]
+    };
+    const bsMonthNames = ["Baishakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
+    const bsDayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    // BS 2083 Baishakh 1 = 2026-04-14 (approximate reference)
+    function bsToEng(bsYear, bsMonth, bsDay) {
+      const refBs = [2083, 1, 1];
+      const refEng = new Date(2026, 3, 14);
+      let daysDiff = 0;
+      if (bsYear >= refBs[0]) {
+        for (let y = refBs[0]; y < bsYear; y++) daysDiff += bsDays[y].reduce((a,b)=>a+b,0);
+      } else {
+        for (let y = bsYear; y < refBs[0]; y++) daysDiff -= bsDays[y].reduce((a,b)=>a+b,0);
+      }
+      for (let m = 1; m < bsMonth; m++) daysDiff += bsDays[bsYear][m-1];
+      daysDiff += (bsDay - 1);
+      const d = new Date(refEng);
+      d.setDate(d.getDate() + daysDiff);
+      return d;
+    }
+
+    function engToBs(engDate) {
+      const refBs = [2083, 1, 1];
+      const refEng = new Date(2026, 3, 14);
+      let diff = Math.floor((engDate - refEng) / (1000*60*60*24));
+      let y = refBs[0], m = refBs[1], d = refBs[2];
+      while (diff > 0) { d++; if (d > bsDays[y][m-1]) { d = 1; m++; if (m > 12) { m = 1; y++; } } diff--; }
+      while (diff < 0) { d--; if (d < 1) { m--; if (m < 1) { m = 12; y--; } d = bsDays[y][m-1]; } diff++; }
+      return { y, m, d };
+    }
+
+    let curBs = engToBs(new Date());
+    const input = document.getElementById('nepaliDateInput');
+    const popup = document.getElementById('nepaliCalPopup');
+
+    function renderCal() {
+      let html = `<div class="nc-header">
+        <button onclick="prevMonth()">‹</button>
+        <span>${bsMonthNames[curBs.m-1]} ${curBs.y}</span>
+        <button onclick="nextMonth()">›</button>
+      </div><div class="nc-grid">`;
+      bsDayNames.forEach(d => html += `<div class="nc-day-name">${d}</div>`);
+      const firstDayEng = bsToEng(curBs.y, curBs.m, 1);
+      const startDow = firstDayEng.getDay();
+      for (let i = 0; i < startDow; i++) html += `<div class="nc-cell other-month"></div>`;
+      for (let d = 1; d <= bsDays[curBs.y][curBs.m-1]; d++) {
+        const engDate = bsToEng(curBs.y, curBs.m, d);
+        const isToday = engDate.toDateString() === new Date().toDateString();
+        html += `<div class="nc-cell ${isToday ? 'today' : ''}" onclick="selectDate(${curBs.y},${curBs.m},${d})">
+          <span>${d}</span><span class="tithi">${engDate.getDate()}</span></div>`;
+      }
+      html += `</div>`;
+      popup.innerHTML = html;
+    }
+
+    function prevMonth() { curBs.m--; if (curBs.m < 1) { curBs.m = 12; curBs.y--; } renderCal(); }
+    function nextMonth() { curBs.m++; if (curBs.m > 12) { curBs.m = 1; curBs.y++; } renderCal(); }
+    function selectDate(y, m, d) {
+      input.value = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      popup.classList.remove('show');
+    }
+
+    input.addEventListener('click', () => { renderCal(); popup.classList.toggle('show'); });
+    document.addEventListener('click', (e) => {
+      if (!input.contains(e.target) && !popup.contains(e.target)) popup.classList.remove('show');
     });
+    renderCal();
   </script>
 
   <script>
