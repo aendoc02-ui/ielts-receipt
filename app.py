@@ -27,6 +27,13 @@ def init_db():
         date TEXT, student_name TEXT, phone TEXT, email TEXT,
         total_amount REAL, payment_method TEXT, paid_by TEXT,
         received_by TEXT, receipt_no TEXT UNIQUE, created_at TEXT)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS attendance (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER,
+        date TEXT,
+        status TEXT,
+        remark TEXT,
+        FOREIGN KEY(student_id) REFERENCES receipts(id))""")
     conn.commit(); conn.close()
 
 init_db()
@@ -74,9 +81,7 @@ def login():
     body {{
       font-family: 'Segoe UI', Arial, sans-serif;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       background: linear-gradient(-45deg, #0f172a, #1e3a8a, #7f1d3a, #0f172a);
       background-size: 400% 400%;
       animation: gradientBG 15s ease infinite;
@@ -91,8 +96,7 @@ def login():
       padding: 40px 36px;
       border-radius: 20px;
       box-shadow: 0 25px 60px rgba(0,0,0,0.4);
-      width: 100%;
-      max-width: 380px;
+      width: 100%; max-width: 380px;
       animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
       backdrop-filter: blur(10px);
     }}
@@ -110,71 +114,40 @@ def login():
     .sub {{ text-align: center; color: #64748b; font-size: 13px; margin-bottom: 22px; }}
     .input-group {{ position: relative; margin-bottom: 18px; }}
     .input-group input {{
-      width: 100%;
-      padding: 14px 44px 14px 14px;
-      border: 2px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 15px;
-      transition: all 0.3s;
-      outline: none;
-      background: #f8fafc;
+      width: 100%; padding: 14px 44px 14px 14px;
+      border: 2px solid #e2e8f0; border-radius: 10px;
+      font-size: 15px; transition: all 0.3s; outline: none; background: #f8fafc;
     }}
     .input-group input:focus {{
-      border-color: #2563eb;
-      background: #fff;
+      border-color: #2563eb; background: #fff;
       box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
     }}
     .toggle-eye {{
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      cursor: pointer;
-      font-size: 18px;
-      user-select: none;
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;
     }}
     button {{
-      width: 100%;
-      padding: 14px;
+      width: 100%; padding: 14px;
       background: linear-gradient(135deg, #2563eb, #7f1d3a);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s;
-      position: relative;
-      overflow: hidden;
+      color: #fff; border: 0; border-radius: 10px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+      transition: all 0.3s; position: relative; overflow: hidden;
     }}
-    button:hover {{
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(37,99,235,0.4);
-    }}
+    button:hover {{ transform: translateY(-2px); box-shadow: 0 10px 25px rgba(37,99,235,0.4); }}
     button:active {{ transform: translateY(0); }}
     button.loading {{ pointer-events: none; opacity: 0.8; }}
     button.loading::after {{
-      content: "";
-      position: absolute;
-      width: 18px; height: 18px;
-      border: 2px solid #fff;
-      border-top-color: transparent;
-      border-radius: 50%;
-      right: 18px;
-      top: 50%;
-      margin-top: -9px;
+      content: ""; position: absolute;
+      width: 18px; height: 18px; border: 2px solid #fff;
+      border-top-color: transparent; border-radius: 50%;
+      right: 18px; top: 50%; margin-top: -9px;
       animation: spin 0.6s linear infinite;
     }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     .err {{
-      color: #dc2626;
-      font-size: 13px;
-      text-align: center;
-      margin-bottom: 14px;
-      padding: 8px;
-      background: #fef2f2;
-      border-radius: 8px;
-      animation: shake 0.4s;
+      color: #dc2626; font-size: 13px; text-align: center;
+      margin-bottom: 14px; padding: 8px; background: #fef2f2;
+      border-radius: 8px; animation: shake 0.4s;
     }}
     @keyframes shake {{
       0%, 100% {{ transform: translateX(0); }}
@@ -232,7 +205,7 @@ def index():
     if active:
         host = request.host
         scheme = "https" if "onrender.com" in host else "http"
-        student_url = f"{scheme}://{host}/payment/{active['id']}"
+        student_url = f"{scheme}://{host}/student/{active['id']}"
         qr_student = make_qr(student_url)
     conn.close()
     return render_template("dashboard.html", receipts=receipts, active=active, qr_student=qr_student,
@@ -284,13 +257,98 @@ def export_csv():
             yield f"{r['receipt_no']},{r['date']},{r['student_name']},{r['phone']},{r['email']},{r['total_amount']},{r['payment_method']},{r['paid_by']},{r['received_by']}\n"
     return Response(generate(), mimetype="text/csv", headers={"Content-Disposition": "attachment;filename=receipts.csv"})
 
-@app.route("/payment/<int:sid>")
-def payment_view(sid):
+@app.route("/student/<int:sid>")
+def student_view(sid):
     conn = get_db()
-    r = conn.execute("SELECT * FROM receipts WHERE id=?", (sid,)).fetchone()
+    student = conn.execute("SELECT * FROM receipts WHERE id=?", (sid,)).fetchone()
+    att = conn.execute("SELECT * FROM attendance WHERE student_id=? ORDER BY date DESC", (sid,)).fetchall()
     conn.close()
-    if not r: abort(404)
-    return render_template("payment.html", r=r)
+    if not student: abort(404)
+    att_rows = ""
+    for a in att:
+        color = "#16a34a" if a["status"] == "Present" else ("#dc2626" if a["status"] == "Absent" else "#f59e0b")
+        att_rows += f"<tr><td>{a['date']}</td><td style='color:{color};font-weight:bold'>{a['status']}</td><td>{a['remark'] or '-'}</td></tr>"
+    if not att_rows:
+        att_rows = "<tr><td colspan='3' style='text-align:center;color:#64748b'>No attendance records yet.</td></tr>"
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Dashboard — {student['student_name']}</title>
+<style>
+  body{{font-family:'Segoe UI',Arial;margin:0;background:#eef2f7}}
+  .top{{background:linear-gradient(135deg,#1e293b,#7f1d3a);color:#fff;padding:20px;text-align:center;font-weight:bold;font-size:16px}}
+  .container{{max-width:700px;margin:20px auto;padding:0 16px}}
+  .card{{background:#fff;padding:24px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:18px;animation:fadeInUp .5s ease}}
+  @keyframes fadeInUp{{from{{opacity:0;transform:translateY(20px)}}to{{opacity:1;transform:translateY(0)}}}}
+  .info{{font-size:15px;line-height:1.8}}
+  table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}}
+  th,td{{border:1px solid #e2e8f0;padding:10px;text-align:left}}
+  th{{background:#1e88e5;color:#fff}}
+</style></head><body>
+<div class="top">Access Education Network, Maharajgunj — Student Dashboard</div>
+<div class="container">
+  <div class="card">
+    <h2>Student Info</h2>
+    <div class="info">
+      <b>Name:</b> {student['student_name']}<br>
+      <b>Phone:</b> {student['phone']}<br>
+      <b>Email:</b> {student['email']}<br>
+      <b>Receipt No:</b> {student['receipt_no']}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Attendance Sheet</h2>
+    <table><tr><th>Date</th><th>Status</th><th>Remark</th></tr>{att_rows}</table>
+  </div>
+</div></body></html>"""
+
+@app.route("/attendance/<int:sid>", methods=["GET", "POST"])
+@login_required
+def attendance(sid):
+    conn = get_db()
+    student = conn.execute("SELECT * FROM receipts WHERE id=?", (sid,)).fetchone()
+    if not student: conn.close(); abort(404)
+    if request.method == "POST":
+        f = request.form
+        conn.execute("INSERT INTO attendance (student_id,date,status,remark) VALUES (?,?,?,?)",
+            (sid, f.get("date"), f.get("status"), f.get("remark")))
+        conn.commit(); conn.close()
+        return redirect(url_for("attendance", sid=sid))
+    att = conn.execute("SELECT * FROM attendance WHERE student_id=? ORDER BY date DESC", (sid,)).fetchall()
+    conn.close()
+    att_rows = ""
+    for a in att:
+        att_rows += f"<tr><td>{a['date']}</td><td><b>{a['status']}</b></td><td>{a['remark'] or '-'}</td></tr>"
+    if not att_rows:
+        att_rows = "<tr><td colspan='3'>No attendance yet.</td></tr>"
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance — {student['student_name']}</title>
+<style>
+  body{{font-family:'Segoe UI',Arial;margin:0;background:#eef2f7}}
+  .container{{max-width:800px;margin:24px auto;padding:0 16px}}
+  .card{{background:#fff;padding:24px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:18px}}
+  table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}}
+  th,td{{border:1px solid #e2e8f0;padding:10px;text-align:left}}
+  th{{background:#1e293b;color:#fff}}
+  form{{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}}
+  input,select{{padding:8px;border:1px solid #cbd5e1;border-radius:6px}}
+  button{{padding:10px 18px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:bold}}
+  a{{color:#2563eb;text-decoration:none;font-weight:bold}}
+</style></head><body>
+<div class="container">
+  <a href="/">← Back to Dashboard</a>
+  <div class="card">
+    <h2>Attendance — {student['student_name']}</h2>
+    <p><b>Phone:</b> {student['phone']} | <b>Receipt No:</b> {student['receipt_no']}</p>
+    <table><tr><th>Date</th><th>Status</th><th>Remark</th></tr>{att_rows}</table>
+    <form method="POST">
+      <input type="date" name="date" required>
+      <select name="status"><option>Present</option><option>Absent</option><option>Late</option></select>
+      <input type="text" name="remark" placeholder="Remark">
+      <button type="submit">Add Attendance</button>
+    </form>
+  </div>
+</div></body></html>"""
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
