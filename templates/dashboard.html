@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Access Education Network, Maharajgunj, IELTS Payment</title>
   <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nepali-date-picker@2.0.1/dist/nepali-date-picker.min.css">
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #eef2f7; animation: fadeInUp 0.6s ease; }
@@ -18,9 +19,6 @@
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
     .stat { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: all 0.3s; }
     .stat:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
-    .stats .stat:nth-child(1) { animation: fadeInUp 0.5s ease 0.1s both; }
-    .stats .stat:nth-child(2) { animation: fadeInUp 0.5s ease 0.2s both; }
-    .stats .stat:nth-child(3) { animation: fadeInUp 0.5s ease 0.3s both; }
     .stat .label { font-size: 13px; color: #64748b; }
     .stat .value { font-size: 22px; font-weight: bold; color: #1e293b; margin-top: 6px; }
     .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 24px; animation: fadeInUp 0.6s ease; transition: box-shadow 0.3s; }
@@ -121,10 +119,8 @@
     <div class="card form-card no-print">
       <h2>New Receipt</h2>
       <form method="POST" action="/save">
-        <label>Date (English)</label>
-        <input type="date" name="date" id="engDate" value="{{ today }}" required>
-        <label>Nepali Date (BS — Auto)</label>
-        <input type="text" id="nepDate" placeholder="Select English date first" readonly>
+        <label>Date (Nepali Calendar — BS)</label>
+        <input type="text" name="date" id="nepaliDate" class="nepali-date-picker" placeholder="YYYY-MM-DD" required>
 
         <label>Student Name</label><input type="text" name="student_name" required>
         <label>Phone Number</label><input type="text" name="phone" required>
@@ -223,22 +219,15 @@
     </div>
   </div>
 
-  <!-- ===== NEPALI DATE CONVERTER ===== -->
-  <script src="https://cdn.jsdelivr.net/npm/nepali-date-converter/dist/nepali-date-converter.umd.js"></script>
+  <!-- Nepali Date Picker JS -->
+  <script src="https://cdn.jsdelivr.net/npm/nepali-date-picker@2.0.1/dist/nepali-date-picker.min.js"></script>
   <script>
-    function convertDate() {
-      const val = document.getElementById('engDate').value;
-      if (!val) { document.getElementById('nepDate').value = ''; return; }
-      const eng = new Date(val);
-      try {
-        const nep = NepaliDate.fromEnglishDate(eng.getFullYear(), eng.getMonth(), eng.getDate());
-        document.getElementById('nepDate').value = nep.format('YYYY-MM-DD');
-      } catch (e) {
-        document.getElementById('nepDate').value = 'Error';
-      }
-    }
-    document.getElementById('engDate').addEventListener('change', convertDate);
-    convertDate();
+    document.addEventListener("DOMContentLoaded", function() {
+      new NepaliDatePicker('.nepali-date-picker', {
+        dateFormat: 'YYYY-MM-DD',
+        closeOnDateSelect: true
+      });
+    });
   </script>
 
   <script>
