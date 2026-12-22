@@ -259,9 +259,8 @@ def export_csv():
     return Response(generate(), mimetype="text/csv", headers={"Content-Disposition": "attachment;filename=receipts.csv"})
 
 # ===== STUDENT DASHBOARD (QR scan bata) =====
-    @app.route("/payment/<int:sid>")
-    def payment_view(sid):
-    return student_view(sid)
+@app.route("/student/<int:sid>")
+def student_view(sid):
     conn = get_db()
     student = conn.execute("SELECT * FROM receipts WHERE id=?", (sid,)).fetchone()
     att = conn.execute("SELECT * FROM attendance WHERE student_id=? ORDER BY date DESC", (sid,)).fetchall()
