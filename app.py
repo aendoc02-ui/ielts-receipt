@@ -76,6 +76,7 @@ def login():
   <meta charset="utf-8">
   <title>Admin Login — Access Education Network</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="/static/logo.png">
   <style>
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
     body {{
@@ -257,6 +258,7 @@ def export_csv():
             yield f"{r['receipt_no']},{r['date']},{r['student_name']},{r['phone']},{r['email']},{r['total_amount']},{r['payment_method']},{r['paid_by']},{r['received_by']}\n"
     return Response(generate(), mimetype="text/csv", headers={"Content-Disposition": "attachment;filename=receipts.csv"})
 
+# ===== STUDENT DASHBOARD (QR scan bata) =====
 @app.route("/student/<int:sid>")
 def student_view(sid):
     conn = get_db()
@@ -272,6 +274,7 @@ def student_view(sid):
         att_rows = "<tr><td colspan='3' style='text-align:center;color:#64748b'>No attendance records yet.</td></tr>"
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="/static/logo.png">
 <title>Student Dashboard — {student['student_name']}</title>
 <style>
   body{{font-family:'Segoe UI',Arial;margin:0;background:#eef2f7}}
@@ -301,54 +304,85 @@ def student_view(sid):
   </div>
 </div></body></html>"""
 
-@app.route("/attendance/<int:sid>", methods=["GET", "POST"])
+# ===== PURANO QR KO LAGI (/payment/<id> -> student_view) =====
+@app.route("/payment/<int:sid>")
+def payment_view(sid):
+    return student_view(sid)
+
+# ===== ADMIN: ATTENDANCE SHEET =====
+@app.route("/attendance", methods=["GET", "POST"])
 @login_required
-def attendance(sid):
+def attendance_all():
     conn = get_db()
-    student = conn.execute("SELECT * FROM receipts WHERE id=?", (sid,)).fetchone()
-    if not student: conn.close(); abort(404)
     if request.method == "POST":
         f = request.form
         conn.execute("INSERT INTO attendance (student_id,date,status,remark) VALUES (?,?,?,?)",
-            (sid, f.get("date"), f.get("status"), f.get("remark")))
+            (f.get("student_id"), f.get("date"), f.get("status"), f.get("remark")))
         conn.commit(); conn.close()
-        return redirect(url_for("attendance", sid=sid))
-    att = conn.execute("SELECT * FROM attendance WHERE student_id=? ORDER BY date DESC", (sid,)).fetchall()
+        return redirect(url_for("attendance_all"))
+    students = conn.execute("SELECT * FROM receipts ORDER BY student_name").fetchall()
+    records = conn.execute("""SELECT a.*, r.student_name FROM attendance a
+        JOIN receipts r ON a.student_id = r.id ORDER BY a.date DESC, r.student_name""").fetchall()
     conn.close()
-    att_rows = ""
-    for a in att:
-        att_rows += f"<tr><td>{a['date']}</td><td><b>{a['status']}</b></td><td>{a['remark'] or '-'}</td></tr>"
-    if not att_rows:
-        att_rows = "<tr><td colspan='3'>No attendance yet.</td></tr>"
+    student_opts = "".join([f"<option value='{s['id']}'>{s['student_name']} ({s['receipt_no']})</option>" for s in students])
+    rows = ""
+    for r in records:
+        color = "#16a34a" if r["status"] == "Present" else ("#dc2626" if r["status"] == "Absent" else "#f59e0b")
+        rows += f"<tr><td>{r['student_name']}</td><td>{r['date']}</td><td style='color:{color};font-weight:bold'>{r['status']}</td><td>{r['remark'] or '-'}</td><td><a href='/attendance/delete/{r['id']}' onclick=\"return confirm('Delete?')\" style='color:#dc2626'>Delete</a></td></tr>"
+    if not rows:
+        rows = "<tr><td colspan='5' style='text-align:center;color:#64748b'>No attendance records yet.</td></tr>"
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Attendance — {student['student_name']}</title>
+<link rel="icon" type="image/png" href="/static/logo.png">
+<title>Attendance Sheet — Admin</title>
 <style>
   body{{font-family:'Segoe UI',Arial;margin:0;background:#eef2f7}}
-  .container{{max-width:800px;margin:24px auto;padding:0 16px}}
-  .card{{background:#fff;padding:24px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:18px}}
+  .navbar{{background:#1e293b;color:#fff;padding:12px 24px;display:flex;justify-content:space-between}}
+  .navbar a{{color:#cbd5e1;text-decoration:none;font-weight:bold;margin-left:16px}}
+  .container{{max-width:1000px;margin:24px auto;padding:0 16px}}
+  .card{{background:#fff;padding:24px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:18px;animation:fadeInUp .5s ease}}
+  @keyframes fadeInUp{{from{{opacity:0;transform:translateY(20px)}}to{{opacity:1;transform:translateY(0)}}}}
+  h2{{margin-top:0}}
   table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}}
   th,td{{border:1px solid #e2e8f0;padding:10px;text-align:left}}
   th{{background:#1e293b;color:#fff}}
-  form{{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}}
+  tbody tr:hover{{background:#f1f5f9}}
+  form{{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding:16px;background:#f8fafc;border-radius:10px}}
   input,select{{padding:8px;border:1px solid #cbd5e1;border-radius:6px}}
-  button{{padding:10px 18px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:bold}}
-  a{{color:#2563eb;text-decoration:none;font-weight:bold}}
+  button{{padding:10px 18px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:bold;transition:all .3s}}
+  button:hover{{transform:translateY(-2px);box-shadow:0 6px 16px rgba(37,99,235,.35)}}
 </style></head><body>
+<div class="navbar">
+  <b>Access Education Network — Attendance Sheet</b>
+  <div><a href="/">Dashboard</a></div>
+</div>
 <div class="container">
-  <a href="/">← Back to Dashboard</a>
   <div class="card">
-    <h2>Attendance — {student['student_name']}</h2>
-    <p><b>Phone:</b> {student['phone']} | <b>Receipt No:</b> {student['receipt_no']}</p>
-    <table><tr><th>Date</th><th>Status</th><th>Remark</th></tr>{att_rows}</table>
+    <h2>Add Attendance</h2>
     <form method="POST">
+      <select name="student_id" required>{student_opts}</select>
       <input type="date" name="date" required>
       <select name="status"><option>Present</option><option>Absent</option><option>Late</option></select>
       <input type="text" name="remark" placeholder="Remark">
-      <button type="submit">Add Attendance</button>
+      <button type="submit">Add</button>
     </form>
   </div>
+  <div class="card">
+    <h2>Attendance Records</h2>
+    <table>
+      <tr><th>Student</th><th>Date</th><th>Status</th><th>Remark</th><th>Action</th></tr>
+      {rows}
+    </table>
+  </div>
 </div></body></html>"""
+
+@app.route("/attendance/delete/<int:aid>")
+@login_required
+def attendance_delete(aid):
+    conn = get_db()
+    conn.execute("DELETE FROM attendance WHERE id=?", (aid,))
+    conn.commit(); conn.close()
+    return redirect(url_for("attendance_all"))
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
