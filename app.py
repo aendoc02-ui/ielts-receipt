@@ -1,4 +1,4 @@
-import sqlite3, qrcode, io, base64, socket
+import sqlite3, qrcode, io, base64, socket, os
 from qrcode.constants import ERROR_CORRECT_M
 from datetime import datetime
 from flask import Flask, request, redirect, url_for, abort, render_template, Response, session
@@ -29,7 +29,7 @@ def init_db():
         received_by TEXT, receipt_no TEXT UNIQUE, created_at TEXT)""")
     conn.commit(); conn.close()
 
-init_db()  # <-- Render ma table banauna yo line zaroori
+init_db()
 
 def get_db():
     conn = sqlite3.connect(DB); conn.row_factory = sqlite3.Row; return conn
@@ -62,15 +62,149 @@ def login():
         if request.form.get("password") == ADMIN_PASS:
             session["admin"] = True
             return redirect(url_for("index"))
-        error = "Galat password!"
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Admin Login</title>
-    <style>body{{font-family:Arial;background:#eef2f7;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}}
-    .box{{background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.1);width:320px}}
-    input{{width:100%;padding:10px;margin-top:8px;box-sizing:border-box}}button{{width:100%;margin-top:14px;padding:10px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer}}
-    .err{{color:red;margin-top:8px}}</style></head><body>
-    <div class="box"><h2>Admin Login</h2><form method="POST">
-    <label>Password</label><input type="password" name="password" required>
-    <button type="submit">Login</button></form>{'<div class="err">'+error+'</div>' if error else ''}</div></body></html>"""
+        error = "Galat password! Feri try gara."
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin Login — Access Education Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+    body {{
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(-45deg, #0f172a, #1e3a8a, #7f1d3a, #0f172a);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }}
+    @keyframes gradientBG {{
+      0% {{ background-position: 0% 50%; }}
+      50% {{ background-position: 100% 50%; }}
+      100% {{ background-position: 0% 50%; }}
+    }}
+    .login-card {{
+      background: rgba(255,255,255,0.95);
+      padding: 40px 36px;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+      width: 100%;
+      max-width: 380px;
+      animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      backdrop-filter: blur(10px);
+    }}
+    @keyframes slideUp {{
+      from {{ opacity: 0; transform: translateY(40px) scale(0.95); }}
+      to {{ opacity: 1; transform: translateY(0) scale(1); }}
+    }}
+    .logo-area {{ text-align: center; margin-bottom: 24px; }}
+    .logo-area img {{ height: 60px; animation: float 3s ease-in-out infinite; }}
+    @keyframes float {{
+      0%, 100% {{ transform: translateY(0); }}
+      50% {{ transform: translateY(-6px); }}
+    }}
+    h2 {{ text-align: center; color: #1e293b; margin-bottom: 6px; font-size: 22px; }}
+    .sub {{ text-align: center; color: #64748b; font-size: 13px; margin-bottom: 22px; }}
+    .input-group {{ position: relative; margin-bottom: 18px; }}
+    .input-group input {{
+      width: 100%;
+      padding: 14px 44px 14px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s;
+      outline: none;
+      background: #f8fafc;
+    }}
+    .input-group input:focus {{
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+    }}
+    .toggle-eye {{
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 18px;
+      user-select: none;
+    }}
+    button {{
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #2563eb, #7f1d3a);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }}
+    button:hover {{
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(37,99,235,0.4);
+    }}
+    button:active {{ transform: translateY(0); }}
+    button.loading {{ pointer-events: none; opacity: 0.8; }}
+    button.loading::after {{
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      right: 18px;
+      top: 50%;
+      margin-top: -9px;
+      animation: spin 0.6s linear infinite;
+    }}
+    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
+    .err {{
+      color: #dc2626;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 14px;
+      padding: 8px;
+      background: #fef2f2;
+      border-radius: 8px;
+      animation: shake 0.4s;
+    }}
+    @keyframes shake {{
+      0%, 100% {{ transform: translateX(0); }}
+      25% {{ transform: translateX(-6px); }}
+      75% {{ transform: translateX(6px); }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="logo-area"><img src="/static/logo.png" alt="Logo"></div>
+    <h2>Admin Login</h2>
+    <div class="sub">Access Education Network — IELTS Payment</div>
+    {'<div class="err">'+error+'</div>' if error else ''}
+    <form method="POST" onsubmit="this.querySelector('button').classList.add('loading')">
+      <div class="input-group">
+        <input type="password" id="pw" name="password" placeholder="Password" required autofocus>
+        <span class="toggle-eye" onclick="togglePw()">👁️</span>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+  <script>
+    function togglePw() {{
+      const pw = document.getElementById('pw');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }}
+  </script>
+</body>
+</html>"""
 
 @app.route("/logout")
 def logout():
@@ -96,7 +230,9 @@ def index():
     active = conn.execute("SELECT * FROM receipts WHERE id=?", (view_id,)).fetchone() if view_id else (receipts[0] if receipts else None)
     qr_student = None
     if active:
-        student_url = f"https://ielts-receipt.onrender.com/payment/{active['id']}"
+        host = request.host
+        scheme = "https" if "onrender.com" in host else "http"
+        student_url = f"{scheme}://{host}/payment/{active['id']}"
         qr_student = make_qr(student_url)
     conn.close()
     return render_template("dashboard.html", receipts=receipts, active=active, qr_student=qr_student,
@@ -157,6 +293,5 @@ def payment_view(sid):
     return render_template("payment.html", r=r)
 
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
