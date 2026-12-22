@@ -10,9 +10,8 @@
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     .navbar { background: #1e293b; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
     .navbar .brand { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 18px; }
-    .navbar .brand img { height: 42px; padding: 4px; border-radius: 6px; transition: transform 0.3s; }
-    .navbar .brand img:hover { transform: scale(1.1); }
-    .navbar a { color: #cbd5e1; text-decoration: none; font-weight: bold; margin-left: 16px; transition: color 0.2s; }
+    .navbar .brand img { height: 42px; padding: 4px; border-radius: 6px; }
+    .navbar a { color: #cbd5e1; text-decoration: none; font-weight: bold; margin-left: 16px; }
     .navbar a:hover { color: #fff; }
     .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
@@ -20,28 +19,22 @@
     .stat:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
     .stat .label { font-size: 13px; color: #64748b; }
     .stat .value { font-size: 22px; font-weight: bold; color: #1e293b; margin-top: 6px; }
-    .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 24px; animation: fadeInUp 0.6s ease; transition: box-shadow 0.3s; }
-    .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+    .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 24px; animation: fadeInUp 0.6s ease; }
     label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
-    input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; transition: border-color 0.2s, box-shadow 0.2s; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; }
     input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-    .btn-primary { margin-top: 16px; padding: 12px 20px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+    .btn-primary { margin-top: 16px; padding: 12px 20px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.35); }
-    .btn-secondary { display: inline-block; margin-top: 16px; margin-left: 8px; padding: 12px 20px; background: #64748b; color: #fff; text-decoration: none; border-radius: 6px; transition: all 0.3s; }
-    .btn-secondary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(100,116,139,0.3); }
-    .btn-sm { padding: 5px 10px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 4px; font-size: 12px; margin-right: 4px; display: inline-block; margin-top: 8px; transition: all 0.2s; }
-    .btn-sm:hover { transform: translateY(-1px); }
+    .btn-secondary { display: inline-block; margin-top: 16px; margin-left: 8px; padding: 12px 20px; background: #64748b; color: #fff; text-decoration: none; border-radius: 6px; }
+    .btn-sm { padding: 5px 10px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 4px; font-size: 12px; margin-right: 4px; display: inline-block; margin-top: 8px; }
     .search-bar { display: flex; gap: 10px; margin-bottom: 14px; }
     .search-bar input { flex: 1; margin-top: 0; }
     .search-bar button { padding: 8px 16px; background: #1e293b; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
 
     .print-area { display: grid; grid-template-columns: 1fr; gap: 18px; }
     .copy-card { background: #fff; border: 2px solid #cbd5e1; border-radius: 8px; padding: 10px; }
-
-    .receipt-jpg-wrap { position: relative; width: 100%; max-width: 820px; margin: 0 auto; background: #fff; overflow: hidden; transition: transform 0.3s; }
-    .receipt-jpg-wrap:hover { transform: scale(1.01); }
+    .receipt-jpg-wrap { position: relative; width: 100%; max-width: 820px; margin: 0 auto; background: #fff; overflow: hidden; }
     .receipt-jpg-wrap img.bg { display: block; width: 100%; height: auto; }
-
     .ov-date, .ov-name, .ov-phone, .ov-email, .ov-amount, .ov-paidby, .ov-receivedby {
       position: absolute !important; font-family: 'Times New Roman', Times, serif !important;
       font-size: 18px !important; font-weight: normal !important; color: #000000 !important;
@@ -60,68 +53,86 @@
     .middle-divider .line { flex: 1; height: 2px; background: #334155; }
     .middle-divider .ornament { font-size: 16px; color: #334155; font-weight: bold; }
     .qr-bottom { display: flex; justify-content: flex-start; align-items: center; padding: 6px; background: #fff; border: 2px dashed #64748b; border-radius: 6px; }
-    .qr-img { width: 100px; height: 100px; border: 2px solid #000; transition: transform 0.3s; }
-    .qr-img:hover { transform: scale(1.1); }
-
+    .qr-img { width: 100px; height: 100px; border: 2px solid #000; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #1e293b; color: #fff; }
-    tbody tr { transition: background 0.2s; }
     tbody tr:hover { background: #f1f5f9; }
 
-    /* ===== CUSTOM NEPALI CALENDAR ===== */
-    .nepali-cal-input { cursor: pointer; background: #fff; }
-    .nepali-cal-popup {
-      display: none;
-      position: absolute;
-      z-index: 999;
+    /* ===== CUSTOM NEPALI PATRO (inline, always visible) ===== */
+    .np-calendar {
       background: #fff;
       border: 2px solid #1e88e5;
       border-radius: 10px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
-      width: 360px;
-      padding: 12px;
-      margin-top: 4px;
+      padding: 14px;
+      margin-top: 8px;
     }
-    .nepali-cal-popup.show { display: block; animation: popIn 0.2s ease; }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .nc-header {
-      display: flex; justify-content: space-between; align-items: center;
+    .np-cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: linear-gradient(135deg, #1e88e5, #1565c0);
-      color: #fff; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px;
-      font-weight: bold; font-size: 14px;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-weight: bold;
     }
-    .nc-header button {
-      background: rgba(255,255,255,0.2); color: #fff; border: 0;
-      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
-      font-size: 16px; font-weight: bold;
+    .np-cal-header button {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      border: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
     }
-    .nc-header button:hover { background: rgba(255,255,255,0.4); }
-    .nc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-    .nc-day-name {
-      text-align: center; font-size: 11px; font-weight: bold; color: #1e88e5;
-      padding: 4px 0; background: #e3f2fd; border-radius: 4px;
+    .np-cal-header button:hover { background: rgba(255,255,255,0.45); }
+    .np-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
     }
-    .nc-cell {
-      text-align: center; padding: 6px 2px; border-radius: 4px;
-      cursor: pointer; font-size: 13px; font-weight: bold;
-      transition: all 0.2s; min-height: 44px;
-      display: flex; flex-direction: column; justify-content: center;
+    .np-day-name {
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #1e88e5;
+      padding: 6px 0;
+      background: #e3f2fd;
+      border-radius: 4px;
     }
-    .nc-cell:hover { background: #bbdefb; transform: scale(1.05); }
-    .nc-cell.today { background: #1e88e5; color: #fff; }
-    .nc-cell.selected { background: #ff9800; color: #fff; }
-    .nc-cell.other-month { color: #cbd5e1; }
-    .nc-cell .tithi { font-size: 9px; font-weight: normal; color: #dc2626; margin-top: 1px; }
-    .nc-cell.today .tithi, .nc-cell.selected .tithi { color: #fff; }
+    .np-cell {
+      text-align: center;
+      padding: 8px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      background: #f8fafc;
+      transition: all 0.2s;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .np-cell:hover { background: #bbdefb; transform: scale(1.05); }
+    .np-cell.today { background: #1e88e5; color: #fff; }
+    .np-cell.selected { background: #ff9800; color: #fff; }
+    .np-cell.other-month { color: #cbd5e1; }
+    .np-cell .np-tithi { font-size: 10px; font-weight: normal; color: #dc2626; margin-top: 2px; }
+    .np-cell.today .np-tithi, .np-cell.selected .np-tithi { color: #fff; }
 
     @media print {
       @page { size: A4 portrait; margin: 5mm; }
-      .no-print, .navbar, .form-card, .recent-card, .stats, .middle-divider, .nepali-cal-popup { display: none !important; }
+      .no-print, .navbar, .form-card, .recent-card, .stats, .middle-divider, .np-calendar { display: none !important; }
       .container { margin: 0; max-width: 100%; padding: 0; }
       .print-area { display: block; }
       .copy-card { page-break-inside: avoid; border: 0; padding: 0; margin-bottom: 35px !important; }
-      .receipt-jpg-wrap { max-width: 100%; transform: none !important; }
+      .receipt-jpg-wrap { max-width: 100%; }
       .receipt-jpg-wrap img.bg { max-height: 120mm; width: auto; }
       body { margin: 0 !important; padding: 10px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .ov-date, .ov-name, .ov-phone, .ov-email, .ov-amount, .ov-paidby, .ov-receivedby { font-family: 'Times New Roman', Times, serif !important; font-size: 15.5px !important; font-weight: normal !important; color: #000000 !important; }
@@ -158,15 +169,17 @@
     <div class="stats no-print">
       <div class="stat"><div class="label">Total Receipts</div><div class="value">{{ count_all }}</div></div>
       <div class="stat"><div class="label">Total Collection (All)</div><div class="value">Rs. {{ total_all }}</div></div>
-      <div class="stat"><div class="label">Today's Collection</div><div class="value">{{ total_today }}</div></div>
+      <div class="stat"><div class="label">Today's Collection</div><div class="value">Rs. {{ total_today }}</div></div>
     </div>
 
     <div class="card form-card no-print">
       <h2>New Receipt</h2>
       <form method="POST" action="/save">
-        <label>Date (Nepali Calendar — BS)</label>
-        <input type="text" name="date" id="nepaliDateInput" class="nepali-cal-input" placeholder="YYYY-MM-DD" readonly required>
-        <div id="nepaliCalPopup" class="nepali-cal-popup"></div>
+        <label>Selected Date (BS)</label>
+        <input type="text" name="date" id="nepaliDateInput" placeholder="Click a date below" readonly required>
+
+        <label>Nepali Calendar (BS — click to select)</label>
+        <div id="npCal" class="np-calendar"></div>
 
         <label>Student Name</label><input type="text" name="student_name" required>
         <label>Phone Number</label><input type="text" name="phone" required>
@@ -186,7 +199,6 @@
     {% if active %}
     {% set is_cash = active.payment_method == "Cash" %}
     {% set is_online = active.payment_method == "Online Transfer" %}
-
     <div class="print-area" id="print-area">
       {% for copy in [1, 2] %}
       <div class="copy-card">
@@ -199,29 +211,16 @@
           <div class="overlay ov-amount">Rs. {{ "%.2f"|format(active.total_amount) }}</div>
           <div class="overlay ov-paidby">{{ active.paid_by }}</div>
           <div class="overlay ov-receivedby">{{ active.received_by }}</div>
-
-          {% if is_cash %}
-          <div class="ov-tick-cash">✔</div>
-          {% endif %}
-          {% if is_online %}
-          <div class="ov-tick-online">✔</div>
-          {% endif %}
+          {% if is_cash %}<div class="ov-tick-cash">✔</div>{% endif %}
+          {% if is_online %}<div class="ov-tick-online">✔</div>{% endif %}
         </div>
       </div>
       {% if loop.first %}
-      <div class="middle-divider">
-        <div class="line"></div>
-        <div class="ornament">❖</div>
-        <div class="line"></div>
-      </div>
+      <div class="middle-divider"><div class="line"></div><div class="ornament">❖</div><div class="line"></div></div>
       {% endif %}
       {% endfor %}
-
-      <div class="qr-bottom">
-        <img class="qr-img" src="data:image/png;base64,{{ qr_student }}">
-      </div>
+      <div class="qr-bottom"><img class="qr-img" src="data:image/png;base64,{{ qr_student }}"></div>
     </div>
-
     <div class="print-actions no-print">
       <button onclick="window.print()" class="btn-primary">🖨️ Print / Save PDF</button>
       <a href="/" class="btn-secondary">+ Naya Receipt</a>
@@ -239,19 +238,10 @@
         <button type="submit">Search</button>
       </form>
       <table>
-        <tr>
-          <th>Receipt No</th>
-          <th>Student Name</th>
-          <th>Date</th>
-          <th>Amount</th>
-          <th>Action</th>
-        </tr>
+        <tr><th>Receipt No</th><th>Student Name</th><th>Date</th><th>Amount</th><th>Action</th></tr>
         {% for r in receipts %}
         <tr>
-          <td>{{ r.receipt_no }}</td>
-          <td>{{ r.student_name }}</td>
-          <td>{{ r.date }}</td>
-          <td>Rs. {{ r.total_amount }}</td>
+          <td>{{ r.receipt_no }}</td><td>{{ r.student_name }}</td><td>{{ r.date }}</td><td>Rs. {{ r.total_amount }}</td>
           <td>
             <a href='/?view={{ r.id }}' class='btn-sm'>View</a>
             <a href='/edit/{{ r.id }}' class='btn-sm'>Edit</a>
@@ -265,9 +255,8 @@
     </div>
   </div>
 
-  <!-- ===== CUSTOM NEPALI CALENDAR (offline) ===== -->
+  <!-- ===== NEPALI PATRO (always visible, offline) ===== -->
   <script>
-    // Bikram Sambat month days data (2080-2085)
     const bsDays = {
       2080: [31,32,31,32,31,30,30,30,29,30,29,31],
       2081: [31,32,31,32,31,30,30,30,29,30,29,31],
@@ -276,71 +265,65 @@
       2084: [31,32,31,32,31,30,30,30,29,30,29,31],
       2085: [31,32,31,32,31,30,30,30,29,30,29,31]
     };
-    const bsMonthNames = ["Baishakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
+    const bsMonths = ["Baishakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
     const bsDayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const refBs = [2083, 1, 1];
+    const refEng = new Date(2026, 3, 14);
 
-    // BS 2083 Baishakh 1 = 2026-04-14 (approximate reference)
-    function bsToEng(bsYear, bsMonth, bsDay) {
-      const refBs = [2083, 1, 1];
-      const refEng = new Date(2026, 3, 14);
-      let daysDiff = 0;
-      if (bsYear >= refBs[0]) {
-        for (let y = refBs[0]; y < bsYear; y++) daysDiff += bsDays[y].reduce((a,b)=>a+b,0);
+    function bsToEng(y, m, d) {
+      let diff = 0;
+      if (y >= refBs[0]) {
+        for (let yy = refBs[0]; yy < y; yy++) diff += bsDays[yy].reduce((a,b)=>a+b,0);
       } else {
-        for (let y = bsYear; y < refBs[0]; y++) daysDiff -= bsDays[y].reduce((a,b)=>a+b,0);
+        for (let yy = y; yy < refBs[0]; yy++) diff -= bsDays[yy].reduce((a,b)=>a+b,0);
       }
-      for (let m = 1; m < bsMonth; m++) daysDiff += bsDays[bsYear][m-1];
-      daysDiff += (bsDay - 1);
-      const d = new Date(refEng);
-      d.setDate(d.getDate() + daysDiff);
-      return d;
+      for (let mm = 1; mm < m; mm++) diff += bsDays[y][mm-1];
+      diff += (d - 1);
+      const eng = new Date(refEng);
+      eng.setDate(eng.getDate() + diff);
+      return eng;
     }
 
-    function engToBs(engDate) {
-      const refBs = [2083, 1, 1];
-      const refEng = new Date(2026, 3, 14);
-      let diff = Math.floor((engDate - refEng) / (1000*60*60*24));
+    function engToBs(eng) {
+      let diff = Math.floor((eng - refEng) / (1000*60*60*24));
       let y = refBs[0], m = refBs[1], d = refBs[2];
       while (diff > 0) { d++; if (d > bsDays[y][m-1]) { d = 1; m++; if (m > 12) { m = 1; y++; } } diff--; }
       while (diff < 0) { d--; if (d < 1) { m--; if (m < 1) { m = 12; y--; } d = bsDays[y][m-1]; } diff++; }
       return { y, m, d };
     }
 
-    let curBs = engToBs(new Date());
+    const todayEng = new Date();
+    let curBs = engToBs(todayEng);
     const input = document.getElementById('nepaliDateInput');
-    const popup = document.getElementById('nepaliCalPopup');
+    const cal = document.getElementById('npCal');
 
     function renderCal() {
-      let html = `<div class="nc-header">
-        <button onclick="prevMonth()">‹</button>
-        <span>${bsMonthNames[curBs.m-1]} ${curBs.y}</span>
-        <button onclick="nextMonth()">›</button>
-      </div><div class="nc-grid">`;
-      bsDayNames.forEach(d => html += `<div class="nc-day-name">${d}</div>`);
-      const firstDayEng = bsToEng(curBs.y, curBs.m, 1);
-      const startDow = firstDayEng.getDay();
-      for (let i = 0; i < startDow; i++) html += `<div class="nc-cell other-month"></div>`;
+      let html = `<div class="np-cal-header">
+        <button type="button" onclick="prevM()">‹</button>
+        <span>${bsMonths[curBs.m-1]} ${curBs.y}</span>
+        <button type="button" onclick="nextM()">›</button>
+      </div><div class="np-grid">`;
+      bsDayNames.forEach(d => html += `<div class="np-day-name">${d}</div>`);
+      const firstEng = bsToEng(curBs.y, curBs.m, 1);
+      const startDow = firstEng.getDay();
+      for (let i = 0; i < startDow; i++) html += `<div class="np-cell other-month"></div>`;
       for (let d = 1; d <= bsDays[curBs.y][curBs.m-1]; d++) {
-        const engDate = bsToEng(curBs.y, curBs.m, d);
-        const isToday = engDate.toDateString() === new Date().toDateString();
-        html += `<div class="nc-cell ${isToday ? 'today' : ''}" onclick="selectDate(${curBs.y},${curBs.m},${d})">
-          <span>${d}</span><span class="tithi">${engDate.getDate()}</span></div>`;
+        const eng = bsToEng(curBs.y, curBs.m, d);
+        const isToday = eng.toDateString() === todayEng.toDateString();
+        html += `<div class="np-cell ${isToday ? 'today' : ''}" onclick="pick(${curBs.y},${curBs.m},${d})">
+          <span>${d}</span><span class="np-tithi">${eng.getDate()}</span></div>`;
       }
       html += `</div>`;
-      popup.innerHTML = html;
+      cal.innerHTML = html;
     }
 
-    function prevMonth() { curBs.m--; if (curBs.m < 1) { curBs.m = 12; curBs.y--; } renderCal(); }
-    function nextMonth() { curBs.m++; if (curBs.m > 12) { curBs.m = 1; curBs.y++; } renderCal(); }
-    function selectDate(y, m, d) {
+    function prevM() { curBs.m--; if (curBs.m < 1) { curBs.m = 12; curBs.y--; } renderCal(); }
+    function nextM() { curBs.m++; if (curBs.m > 12) { curBs.m = 1; curBs.y++; } renderCal(); }
+    function pick(y, m, d) {
       input.value = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      popup.classList.remove('show');
+      renderCal();
     }
 
-    input.addEventListener('click', () => { renderCal(); popup.classList.toggle('show'); });
-    document.addEventListener('click', (e) => {
-      if (!input.contains(e.target) && !popup.contains(e.target)) popup.classList.remove('show');
-    });
     renderCal();
   </script>
 
@@ -349,27 +332,20 @@
       document.querySelectorAll('.ov-method, .ov-tick-cash, .ov-tick-online').forEach(function(el) {
         const text = el.innerText.toLowerCase();
         el.innerText = '✓';
-        if (text.includes('online')) {
-          el.className = 'ov-tick-online';
-        } else {
-          el.className = 'ov-tick-cash';
-        }
+        if (text.includes('online')) el.className = 'ov-tick-online';
+        else el.className = 'ov-tick-cash';
       });
-
       document.querySelectorAll('.ov-amount').forEach(function(el) {
         const currentText = el.innerText.trim();
         if (currentText && !currentText.endsWith('.00')) {
           const numMatch = currentText.match(/[\d,.]+/);
           if (numMatch) {
             const num = parseFloat(numMatch[0].replace(/,/g, ''));
-            if (!isNaN(num)) {
-              el.innerText = 'Rs. ' + num.toFixed(2);
-            }
+            if (!isNaN(num)) el.innerText = 'Rs. ' + num.toFixed(2);
           }
         }
       });
     }
-
     syncPrintLayout();
     setInterval(syncPrintLayout, 200);
     window.onbeforeprint = syncPrintLayout;
