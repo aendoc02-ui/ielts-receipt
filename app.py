@@ -7,6 +7,7 @@ app = Flask(__name__)
 app.secret_key = "access_education_secret_key_2026"
 DB = "receipts.db"
 ADMIN_PASS = "admin123"
+CONTACT = "+977-9800000000"
 
 def get_local_ip():
     try:
@@ -68,6 +69,9 @@ def login():
     if request.method == "POST":
         if request.form.get("password") == ADMIN_PASS:
             session["admin"] = True
+            session["device"] = request.headers.get("User-Agent", "Unknown")
+            session["ip"] = request.remote_addr
+            session["login_time"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             return redirect(url_for("index"))
         error = "Galat password! Feri try gara."
     return f"""<!DOCTYPE html>
@@ -86,11 +90,43 @@ def login():
       background: linear-gradient(-45deg, #0f172a, #1e3a8a, #7f1d3a, #0f172a);
       background-size: 400% 400%;
       animation: gradientBG 15s ease infinite;
+      overflow: hidden;
     }}
     @keyframes gradientBG {{
       0% {{ background-position: 0% 50%; }}
       50% {{ background-position: 100% 50%; }}
       100% {{ background-position: 0% 50%; }}
+    }}
+    /* ===== SANTA CLAUS ANIMATION ===== */
+    .santa-scene {{
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }}
+    .santa-sleigh {{
+      position: absolute; top: 20%; left: -300px;
+      font-size: 70px;
+      animation: santaMove 18s linear infinite;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+    }}
+    .santa-sleigh2 {{
+      position: absolute; top: 55%; left: -300px;
+      font-size: 50px;
+      animation: santaMove 25s linear infinite;
+      animation-delay: 3s;
+      opacity: 0.8;
+    }}
+    @keyframes santaMove {{
+      0% {{ left: -300px; transform: translateY(0) scaleX(1); }}
+      50% {{ transform: translateY(-20px) scaleX(1); }}
+      100% {{ left: 110%; transform: translateY(0) scaleX(1); }}
+    }}
+    .snow {{
+      position: fixed; top: -10px; color: #fff; font-size: 20px;
+      animation: snowFall 6s linear infinite; pointer-events: none; z-index: 1; opacity: 0.8;
+    }}
+    @keyframes snowFall {{
+      0% {{ transform: translateY(-10px) rotate(0deg); opacity: 1; }}
+      100% {{ transform: translateY(105vh) rotate(360deg); opacity: 0; }}
     }}
     .login-card {{
       background: rgba(255,255,255,0.95);
@@ -100,6 +136,7 @@ def login():
       width: 100%; max-width: 380px;
       animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
       backdrop-filter: blur(10px);
+      z-index: 2; position: relative;
     }}
     @keyframes slideUp {{
       from {{ opacity: 0; transform: translateY(40px) scale(0.95); }}
@@ -129,22 +166,13 @@ def login():
     }}
     button {{
       width: 100%; padding: 14px;
-      background: linear-gradient(135deg, #2563eb, #7f1d3a);
+      background: linear-gradient(135deg, #dc2626, #16a34a);
       color: #fff; border: 0; border-radius: 10px;
       font-size: 15px; font-weight: bold; cursor: pointer;
       transition: all 0.3s; position: relative; overflow: hidden;
     }}
-    button:hover {{ transform: translateY(-2px); box-shadow: 0 10px 25px rgba(37,99,235,0.4); }}
+    button:hover {{ transform: translateY(-2px); box-shadow: 0 10px 25px rgba(220,38,38,0.4); }}
     button:active {{ transform: translateY(0); }}
-    button.loading {{ pointer-events: none; opacity: 0.8; }}
-    button.loading::after {{
-      content: ""; position: absolute;
-      width: 18px; height: 18px; border: 2px solid #fff;
-      border-top-color: transparent; border-radius: 50%;
-      right: 18px; top: 50%; margin-top: -9px;
-      animation: spin 0.6s linear infinite;
-    }}
-    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     .err {{
       color: #dc2626; font-size: 13px; text-align: center;
       margin-bottom: 14px; padding: 8px; background: #fef2f2;
@@ -158,24 +186,41 @@ def login():
   </style>
 </head>
 <body>
+  <div class="santa-scene">
+    <div class="santa-sleigh">🎅🛷🦌🦌</div>
+    <div class="santa-sleigh2">🎅🛷🦌</div>
+  </div>
+  <div id="snowContainer"></div>
   <div class="login-card">
     <div class="logo-area"><img src="/static/logo.png" alt="Logo"></div>
     <h2>Admin Login</h2>
-    <div class="sub">Access Education Network — IELTS Payment</div>
+    <div class="sub">🎄 Merry Christmas 🎄 Access Education Network</div>
     {'<div class="err">'+error+'</div>' if error else ''}
-    <form method="POST" onsubmit="this.querySelector('button').classList.add('loading')">
+    <form method="POST">
       <div class="input-group">
         <input type="password" id="pw" name="password" placeholder="Password" required autofocus>
         <span class="toggle-eye" onclick="togglePw()">👁️</span>
       </div>
       <button type="submit">Login</button>
     </form>
+    <p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:16px;">Contact: {CONTACT}</p>
   </div>
   <script>
     function togglePw() {{
       const pw = document.getElementById('pw');
       pw.type = pw.type === 'password' ? 'text' : 'password';
     }}
+    // Snow
+    setInterval(function() {{
+      const s = document.createElement('div');
+      s.className = 'snow';
+      s.innerHTML = '❄';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = (Math.random() * 4 + 4) + 's';
+      s.style.fontSize = (Math.random() * 15 + 10) + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 9000);
+    }}, 500);
   </script>
 </body>
 </html>"""
@@ -200,6 +245,12 @@ def index():
     total_today = conn.execute("SELECT COALESCE(SUM(total_amount),0) FROM receipts WHERE date=?", (today,)).fetchone()[0]
     count_all = conn.execute("SELECT COUNT(*) FROM receipts").fetchone()[0]
 
+    # Attendance stats
+    total_att = conn.execute("SELECT COUNT(*) FROM attendance").fetchone()[0]
+    present = conn.execute("SELECT COUNT(*) FROM attendance WHERE status='Present'").fetchone()[0]
+    absent = conn.execute("SELECT COUNT(*) FROM attendance WHERE status='Absent'").fetchone()[0]
+    late = conn.execute("SELECT COUNT(*) FROM attendance WHERE status='Late'").fetchone()[0]
+
     view_id = request.args.get("view")
     active = conn.execute("SELECT * FROM receipts WHERE id=?", (view_id,)).fetchone() if view_id else (receipts[0] if receipts else None)
     qr_student = None
@@ -209,8 +260,13 @@ def index():
         student_url = f"{scheme}://{host}/student/{active['id']}"
         qr_student = make_qr(student_url)
     conn.close()
+    device = session.get("device", "Unknown")
+    ip = session.get("ip", "Unknown")
+    login_time = session.get("login_time", "Unknown")
     return render_template("dashboard.html", receipts=receipts, active=active, qr_student=qr_student,
-                           today=today, q=q, total_all=total_all, total_today=total_today, count_all=count_all)
+                           today=today, q=q, total_all=total_all, total_today=total_today, count_all=count_all,
+                           total_att=total_att, present=present, absent=absent, late=late,
+                           device=device, ip=ip, login_time=login_time, contact=CONTACT)
 
 @app.route("/save", methods=["POST"])
 @login_required
@@ -258,7 +314,6 @@ def export_csv():
             yield f"{r['receipt_no']},{r['date']},{r['student_name']},{r['phone']},{r['email']},{r['total_amount']},{r['payment_method']},{r['paid_by']},{r['received_by']}\n"
     return Response(generate(), mimetype="text/csv", headers={"Content-Disposition": "attachment;filename=receipts.csv"})
 
-# ===== STUDENT DASHBOARD (QR scan bata) =====
 @app.route("/student/<int:sid>")
 def student_view(sid):
     conn = get_db()
@@ -302,14 +357,13 @@ def student_view(sid):
     <h2>Attendance Sheet</h2>
     <table><tr><th>Date</th><th>Status</th><th>Remark</th></tr>{att_rows}</table>
   </div>
+  <p style="text-align:center;font-size:12px;color:#64748b">Contact: {CONTACT}</p>
 </div></body></html>"""
 
-# ===== PURANO QR KO LAGI (/payment/<id> -> student_view) =====
 @app.route("/payment/<int:sid>")
 def payment_view(sid):
     return student_view(sid)
 
-# ===== ADMIN: ATTENDANCE SHEET =====
 @app.route("/attendance", methods=["GET", "POST"])
 @login_required
 def attendance_all():
